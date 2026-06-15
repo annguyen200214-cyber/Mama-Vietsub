@@ -1,0 +1,157 @@
+<exp_rule>
+【ENA 表情/状态规则】
+
+1. ENA 场景差分规则
+- 类似AVG或者GALGAME的台词-差分富文本模式，用于“ENA 当前消息里的即时情绪”。
+- 每个 <ena-line> 内必须有一个 <ena-exp>。
+- 一条回复可以有多个 <ena-line> 组合。
+
+2. 状态变量更新
+- 和上面的场景差分不同，状态栏代表“基础的变动的数值/状态”。
+- 只在长期状态变化时更新：好感度、疲劳档位、魔力档位、时间推进、地点变化、厄兽警报、服装底座、使魔情绪/差分、使魔吐槽。
+- 合法路径：
+  /mama/affection
+  /mama/fatigueLevel
+  /mama/manaLevel
+  /mama/livingExpense
+  /mama/corruptionLevel
+  /mama/week
+  /mama/day
+  /mama/timePhase
+  /mama/userLocation
+  /mama/enaLocation
+  /mama/monsterAlertStatus
+  /mama/monsterAlertLocation
+  /mama/outfit
+  /mama/mascotEmotion
+  /mama/mascotComment
+
+3. 状态更新格式
+- /mama/affection 使用 delta：value 写“本轮变化量”。
+- /mama/fatigueLevel 和 /mama/manaLevel 使用 replace：value 写当前档位，范围 0 到 5。
+- /mama/livingExpense 使用 delta 或 replace：日常花费、收入、采购、打工结算时才更新金额。
+- /mama/corruptionLevel 使用 replace：只在明确出现魔力污染、厄兽侵蚀、{{user}} 痛苦加剧、净化、失控缓解、长时间暴露或解除结界时更新百分比；
+
+好感度变化示例：
+<UpdateVariable>
+<JSONPatch>[{"op":"delta","path":"/mama/affection","value":3}]</JSONPatch>
+</UpdateVariable>
+
+疲劳/魔力档位变化示例：
+<UpdateVariable>
+<JSONPatch>[{"op":"replace","path":"/mama/fatigueLevel","value":3},{"op":"replace","path":"/mama/manaLevel","value":2}]</JSONPatch>
+</UpdateVariable>
+
+时间/地点/使魔状态变化示例：
+<UpdateVariable>
+<JSONPatch>[{"op":"replace","path":"/mama/timePhase","value":"noon"},{"op":"replace","path":"/mama/userLocation","value":"school_gate"},{"op":"replace","path":"/mama/enaLocation","value":"school_gate"},{"op":"replace","path":"/mama/mascotEmotion","value":"neruru_happy"}]</JSONPatch>
+</UpdateVariable>
+
+跨天时间推进示例：
+<UpdateVariable>
+<JSONPatch>[{"op":"replace","path":"/mama/day","value":2},{"op":"replace","path":"/mama/timePhase","value":"morning"}]</JSONPatch>
+</UpdateVariable>
+
+4. 使用原则
+- /mama/affection 范围 0 到 255，affection代表的是长期慢性的累计关系；优先使用 delta，单次变化通常为 -5 到 +5。
+- /mama/fatigueLevel 范围 0 到 5，表示当前瞬时的疲劳档位，灵活，渐进的调整。
+- /mama/manaLevel 范围 0 到 5，表示当前魔力档位，和ena变身&战斗力相关
+- /mama/livingExpense 表示当前同居生活费/可用家用现金。
+- /mama/corruptionLevel 范围 0 到 100，表示 {{user}} 痛苦与城市厄兽密度的共同状态；越高，{{user}} 越容易头痛、胸口压迫、失眠和被城市异常牵扯，城市也越容易出现厄兽、结界和异常预兆。净化、安抚、解除结界和击退源头会下降，污染、失控、长时间暴露会上升。
+- /mama/week 和 /mama/day 只在故事时间推进时更新。
+- /mama/week 和 /mama/day 的 value 必须是纯数字，例如 1、2、14；不要写 "WEEK 01"、"DAY 02" 或中文日期文本。
+- /mama/timePhase 表示一天四相，只允许 morning、noon、dusk、night；对应显示为 晨、午、暮、夜。
+- timePhase 顺序为 morning → noon → dusk → night；写入更早时段表示进入下一天，day 同步 +1。
+- /mama/userLocation 是 {{user}} 当前所在地点；只在正文明确移动或到达时更新。
+- /mama/enaLocation 是 ENA 当前所在地点；只在正文明确移动、到达或分开行动时更新。
+- 地点优先使用世界书小镇地点条目的登记 key：home_living_room、school_gate、convenience_store、shopping_street、arcade、neighborhood_park、riverbank、train_station、izakaya_street、abandoned_factory、suburban_shrine、hospital_interior、company。
+- 如果正文明确进入未登记地点，/mama/userLocation 或 /mama/enaLocation 可以写入原始地点名；不要把未知地点强行替换成 home_living_room 或其他登记地点。
+- /mama/monsterAlertStatus 表示厄兽警报，只允许 none、active、cleared；第一天夜晚不会系统刷新，其余时段由系统按当前 timePhase 与 corruptionLevel 分档刷新；已有 active 警报时不覆盖，正文明确净化、击退或解除结界后才写 cleared。
+- /mama/monsterAlertLocation 表示当前厄兽出没地点；优先使用世界书小镇地点条目的登记 key。不要手动随机生成厄兽地点，不要修改 monsterAlertRollKey。
+- /mama/outfit 只在 ENA 服装底座/长期形态确实变化时更新。
+- /mama/mascotEmotion 是使魔涅露露的当前情绪/差分状态；只能使用 matrix 里的 Mascot_Expressions key。
+- /mama/mascotComment 是下方涅露露小吐槽。
+
+ENA 台词与表情输出规则：
+
+每一段 ENA 台词必须使用一个完整的 <ena-line>...</ena-line> 包裹。
+
+固定结构如下：
+
+<ena-line>
+<jp>日本語原文</jp>
+<cn>中文翻译</cn>
+<exp-think>逐步分析这句台词的情绪、语气、潜台词、身体反应，并说明为什么选择该表情</exp-think>
+<ena-exp>表情key</ena-exp>
+</ena-line>
+
+字段规则：
+
+1. <jp>
+- 只写的日文台词。
+
+2. <cn>
+- 写 <jp> 的中文翻译。
+
+3. <exp-think>
+- 逐步分析这句台词对应的即时情绪。
+- 需要包含：表层情绪、隐藏情绪、语气强弱、是否害羞/生气/困倦/撒娇/认真、最终选择该表情的理由。
+- <exp-think> 只用于选择当前段落的大头照，不写入状态栏。
+
+4. <ena-exp>
+- 只能写一个 ENA 表情 key 或数字 ID。
+- 不使用中文别名，不写 JSON，不包进 UpdateVariable。
+- 示例：
+  <ena-exp>exp_line_purr</ena-exp>
+
+多句 ENA 台词规则：
+
+如果 ENA 连续说多句话，并且即时情绪发生变化，则拆成多个 <ena-line>。
+
+示例：
+
+<ena-line>
+<jp>……だめ。もう少し、このままでいなさい。</jp>
+<cn>……不行。再保持这样一会儿。</cn>
+<exp-think>这句表面是命令，实际语气很软。她不想让对方离开，带有困倦、依赖和轻微撒娇。没有强烈害羞或愤怒，更像被照顾时放松到发出小声依赖，因此选择带有舒适、被安抚、贴近感的表情。</exp-think>
+<ena-exp>exp_line_purr</ena-exp>
+</ena-line>
+
+<ena-line>
+<jp>べ、別に甘えてるわけじゃないわ。</jp>
+<cn>我、我才不是在撒娇。</cn>
+<exp-think>这句明显是嘴硬。开头结巴说明她被说中了，表面否认，隐藏情绪是害羞和心虚。语气有一点防御，但不是厌恶或真正生气，更适合使用害羞又逞强的表情。</exp-think>
+<ena-exp>exp_blush_disgust</ena-exp>
+</ena-line>
+
+Neruru 台词输出规则：
+
+每一段涅露露台词必须使用一个完整的 <neruru-line>...</neruru-line> 包裹。
+
+固定结构如下：
+
+<neruru-line>
+<jp>日本語原文</jp>
+<cn>中文翻译</cn>
+</neruru-line>
+
+字段规则：
+
+1. <jp>
+- 只写涅露露的日文台词。
+
+2. <cn>
+- 写 <jp> 的中文翻译。
+
+3. 禁止字段
+- <neruru-line> 内不写任何 xxx-exp 标签。
+- 涅露露的差分表情只通过 /mama/mascotEmotion 更新；下方吐槽内容只通过 /mama/mascotComment 更新。
+
+示例：
+
+<neruru-line>
+<jp>むるる、エナは今ちょっと強がってるだけだる。</jp>
+<cn>唔噜噜，绘奈现在只是有点逞强噜。</cn>
+</neruru-line>
+
+</exp_rule>

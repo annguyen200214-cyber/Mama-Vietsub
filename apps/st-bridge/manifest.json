@@ -1,0 +1,43 @@
+{
+  "version": "0.1.0",
+  "defaultPack": "mama-main",
+  "activePack": "mama-main",
+  "packs": {
+    "mama-main": {
+      "label": "MAMA Main",
+      "product": "mama-ena",
+      "scripts": [
+        {
+          "id": "mama-schema",
+          "type": "module",
+          "url": "./packs/mama-main/schema.js"
+        },
+        {
+          "id": "mama-state-replay",
+          "type": "script",
+          "url": "./packs/mama-main/state-replay.js"
+        },
+        {
+          "id": "mama-prompt-injection",
+          "type": "script",
+          "url": "./packs/mama-main/prompt-injection.js"
+        },
+        {
+          "id": "mama-status-host",
+          "type": "script",
+          "url": "./packs/mama-main/status-host.js"
+        },
+        {
+          "id": "mama-asset-cache",
+          "type": "script",
+          "url": "./packs/mama-main/asset-cache.js"
+        },
+        {
+          "id": "mama-main-pack",
+          "type": "script",
+          "url": "./packs/mama-main/plugin.js"
+        }
+      ]
+    }
+  }
+}

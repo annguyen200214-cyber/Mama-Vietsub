@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "defaultApp": "dashboard",
+  "apps": {
+    "dashboard": {
+      "id": "dashboard",
+      "name": "MAMA Dashboard",
+      "type": "dashboard",
+      "container": "./index.html?app=dashboard",
+      "entry": "./apps/dashboard/index.html",
+      "status": "active",
+      "notes": "Typed Vite + Web Components dashboard surface."
+    },
+    "visual-dashboard": {
+      "id": "visual-dashboard",
+      "name": "M.A.M.A. Visual Dashboard",
+      "type": "dashboard",
+      "container": "./index.html?app=visual-dashboard",
+      "entry": "./apps/visual-dashboard/index.html",
+      "status": "active",
+      "notes": "Split from doc/新界面.html into standalone HTML, CSS, and TypeScript."
+    },
+    "expression-portrait": {
+      "id": "expression-portrait",
+      "name": "M.A.M.A. Expression Portrait",
+      "type": "portrait",
+      "container": "./index.html?app=expression-portrait",
+      "entry": "./apps/expression-portrait/index.html",
+      "status": "active",
+      "notes": "Static iframe target for per-message <ena-exp> portrait rendering."
+    },
+    "layer-debug": {
+      "id": "layer-debug",
+      "name": "M.A.M.A. Layer Debug",
+      "type": "debug",
+      "container": "./index.html?app=layer-debug",
+      "entry": "./apps/layer-debug/index.html",
+      "status": "active",
+      "notes": "Independent base and expression layer diff inspector with draggable zoom canvas."
+    },
+    "concept-preview": {
+      "id": "concept-preview",
+      "name": "M.A.M.A. Concept Preview",
+      "type": "preview",
+      "container": "./index.html?app=concept-preview",
+      "entry": "./apps/concept-preview/index.html",
+      "status": "legacy",
+      "notes": "Original standalone visual concept preserved as a child app."
+    }
+  }
+}
